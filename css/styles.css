@@ -1,0 +1,1059 @@
+/* ====================================================================
+   LIRIO SECRETO — DIRECCIÓN DE ARTE & ANIMACIONES
+   Papel rugoso amarillento · Puzzle PAN · Lirio floral interactivo
+   ==================================================================== */
+
+:root {
+  --paper-base: #cdb584;
+  --paper-light: #e2cfa4;
+  --paper-edge: #9f814e;
+  --ink-primary: #221911;
+  --ink-secondary: #4a3a2a;
+  --ink-muted: #64513d;
+  --accent-lily: #b85d68;
+  --accent-gold: #b58c3c;
+  --shadow-paper: rgba(48, 32, 12, 0.28);
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-typewriter: 'Special Elite', 'Courier Prime', 'Courier New', monospace;
+  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-color: var(--paper-base);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* ====================================================================
+   FONDO: TEXTURA DE PAPEL RUGOSO AMARILLENTO
+   ==================================================================== */
+
+.paper-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 44%, rgba(226, 206, 162, 0.55) 0%, rgba(196, 169, 118, 0.50) 62%, rgba(138, 110, 64, 0.65) 100%),
+    var(--paper-base);
+  transition: opacity 0.9s ease;
+}
+
+body.is-meadow-active .paper-background {
+  opacity: 0;
+}
+
+.paper-grain {
+  position: absolute;
+  inset: 0;
+  filter: url(#rough-paper-texture);
+  opacity: 0.48;
+  mix-blend-mode: multiply;
+}
+
+.paper-vignette {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 140px rgba(52, 34, 12, 0.36);
+}
+
+/* ====================================================================
+   CONTROL DE PANTALLAS
+   ==================================================================== */
+
+.screen {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  width: 100%;
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.active-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transform: scale(1);
+}
+
+.hidden-screen {
+  display: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.screen.is-leaving {
+  opacity: 0;
+  transform: scale(0.97);
+}
+
+/* ====================================================================
+   PANTALLA 1: PUERTA SECRETA (PUZZLE PAN)
+   ==================================================================== */
+
+.lock-container {
+  width: 100%;
+  max-width: 560px;
+  padding: 36px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.lock-eyebrow {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  letter-spacing: 0.28em;
+  color: var(--ink-muted);
+  margin-bottom: 10px;
+}
+
+.lock-title {
+  font-family: var(--font-serif);
+  font-size: 2.5rem;
+  font-weight: 600;
+  font-style: italic;
+  color: var(--ink-primary);
+  margin-bottom: 8px;
+}
+
+.lock-hint {
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+  margin-bottom: 34px;
+}
+
+/* 3 Cajas centradas */
+.code-slots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.code-slots.shake {
+  animation: gentleShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.code-slot {
+  width: 86px;
+  height: 104px;
+  border: 2px dashed rgba(107, 88, 68, 0.45);
+  border-radius: 6px;
+  background: rgba(250, 243, 224, 0.45);
+  box-shadow: inset 0 2px 8px rgba(72, 52, 26, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+  cursor: pointer;
+}
+
+.code-slot::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(107, 88, 68, 0.12);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.code-slot.drag-over {
+  transform: scale(1.06);
+  border-color: var(--accent-lily);
+  background: rgba(255, 251, 240, 0.85);
+}
+
+.code-slot.is-filled {
+  border-style: solid;
+  border-color: rgba(107, 88, 68, 0.3);
+  background: transparent;
+}
+
+.code-slot.is-correct {
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 24px rgba(181, 140, 60, 0.35);
+  transform: translateY(-4px);
+}
+
+.lock-feedback {
+  min-height: 22px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--accent-lily);
+  margin-bottom: 24px;
+}
+
+/* Bandeja de piezas */
+.tiles-tray {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  max-width: 440px;
+  padding: 18px;
+  border-top: 1px solid rgba(107, 88, 68, 0.16);
+}
+
+/* Ficha de letra (estilo recorte artesanal de papel) */
+.letter-tile {
+  width: 68px;
+  height: 82px;
+  background: linear-gradient(155deg, #fffdf6 0%, #f5e9cd 100%);
+  border: 1px solid rgba(122, 98, 68, 0.35);
+  border-radius: 4px;
+  box-shadow:
+    0 5px 12px rgba(68, 49, 23, 0.16),
+    0 1px 3px rgba(68, 49, 23, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  user-select: none;
+  position: relative;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.letter-tile:nth-child(odd) {
+  transform: rotate(-2deg);
+}
+
+.letter-tile:nth-child(even) {
+  transform: rotate(2deg);
+}
+
+.letter-tile:hover {
+  transform: translateY(-4px) scale(1.06) rotate(0deg);
+  box-shadow: 0 10px 20px rgba(68, 49, 23, 0.22);
+  z-index: 4;
+}
+
+.letter-tile:active {
+  cursor: grabbing;
+}
+
+.letter-tile.is-dragging {
+  opacity: 0.45;
+  transform: scale(0.95);
+}
+
+.letter-tile.in-slot {
+  width: 100%;
+  height: 100%;
+  transform: rotate(0deg);
+  box-shadow: 0 3px 8px rgba(68, 49, 23, 0.15);
+}
+
+.tile-char {
+  font-family: var(--font-serif);
+  font-size: 2.35rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1;
+}
+
+.tile-img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+@keyframes gentleShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+/* ====================================================================
+   PANTALLA 2: EL LIRIO QUE FLORECE
+   ==================================================================== */
+
+#lily-screen.active-screen {
+  justify-content: flex-end;
+  padding: 28px 16px 24px;
+}
+
+.lily-header {
+  position: relative;
+  z-index: 5;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  text-align: center;
+  animation: fadeDown 1s ease forwards;
+}
+
+.lily-kicker {
+  display: inline-block;
+  font-size: 0.78rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(250, 247, 238, 0.92);
+  text-shadow: 0 2px 12px rgba(10, 22, 4, 0.82), 0 1px 4px rgba(10, 20, 4, 0.75);
+  margin-bottom: 6px;
+}
+
+.lily-heading {
+  font-family: var(--font-serif);
+  font-size: 2.4rem;
+  font-weight: 600;
+  color: rgba(255, 253, 246, 0.98);
+  text-shadow: 0 3px 18px rgba(10, 22, 4, 0.82), 0 1px 5px rgba(10, 20, 4, 0.72);
+  line-height: 1.1;
+}
+
+.lily-instruction {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.1rem;
+  color: rgba(250, 246, 234, 0.94);
+  text-shadow: 0 2px 12px rgba(10, 22, 4, 0.82), 0 1px 4px rgba(10, 20, 4, 0.72);
+  margin-top: 6px;
+}
+
+/* Escenario 3D del lirio a pantalla completa (pradera + tallo + flor) */
+.lily-viewport {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.lily-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.lily-3d-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.lily-3d-canvas canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.lily-petals-layer {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+/* Anclaje radial alrededor del corazón de la flor (sin huecos en el centro) */
+.petal-slot {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  transform-origin: bottom center;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+/* 3 sépalos externos (capa inferior) */
+.petal-slot.layer-outer {
+  z-index: 2;
+  width: 35%;
+  height: 49%;
+  margin-left: -17.5%;
+  transform: rotate(var(--angle)) translateY(10%) translateZ(0px);
+}
+
+/* 3 pétalos internos montados SOBRE los externos */
+.petal-slot.layer-inner {
+  z-index: 6;
+  width: 37%;
+  height: 48%;
+  margin-left: -18.5%;
+  transform: rotate(var(--angle)) translateY(11%) translateZ(14px);
+}
+
+/* Sombra proyectada sobre el papel (controlada en tiempo real desde JS) */
+.petal-shadow {
+  position: absolute;
+  inset: 8% 12% 0 12%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(64, 42, 16, 0.24) 0%, rgba(64, 42, 16, 0) 72%);
+  transform: translateZ(-2px) scale(0.30);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* Contenedor interactivo del pétalo (libre para hover) */
+.petal-visual {
+  width: 100%;
+  height: 100%;
+  transform-origin: bottom center;
+  transform-style: preserve-3d;
+  pointer-events: auto;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.35s ease, filter 0.35s ease;
+  filter: drop-shadow(0 8px 14px rgba(74, 52, 24, 0.14));
+}
+
+/* Cadena cinemática 3D de 6 segmentos articulados */
+.petal-seg {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.petal-seg-0 {
+  transform-origin: 50% 100%;
+  pointer-events: auto;
+}
+
+.petal-seg-1 { transform-origin: 50% 84%; }
+.petal-seg-2 { transform-origin: 50% 67%; }
+.petal-seg-3 { transform-origin: 50% 50%; }
+.petal-seg-4 { transform-origin: 50% 33%; }
+.petal-seg-5 { transform-origin: 50% 16%; }
+
+/* Caras frontal (interior adaxial) y trasera (espalda abaxial del capullo) */
+.petal-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  pointer-events: none;
+}
+
+.petal-front {
+  transform: rotateY(0deg);
+}
+
+.petal-back {
+  transform: rotateY(180deg);
+}
+
+/* Recortes exactos con 1% de traslape para curvatura continua sin grietas */
+.clip-seg-0 { clip-path: inset(83.2% 0 0% 0); }
+.clip-seg-1 { clip-path: inset(66.2% 0 15.8% 0); }
+.clip-seg-2 { clip-path: inset(49.2% 0 32.8% 0); }
+.clip-seg-3 { clip-path: inset(32.2% 0 49.8% 0); }
+.clip-seg-4 { clip-path: inset(15.2% 0 66.8% 0); }
+.clip-seg-5 { clip-path: inset(0% 0 83.8% 0); }
+
+/* Espalda abaxial del pétalo: nervadura/quilla dorsal pronunciada */
+.petal-keel {
+  position: absolute;
+  top: 4%;
+  bottom: 0;
+  left: 50%;
+  width: 10px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    to right,
+    rgba(94, 114, 56, 0.14) 0%,
+    rgba(222, 232, 184, 0.85) 45%,
+    rgba(248, 245, 224, 0.9) 55%,
+    rgba(94, 114, 56, 0.22) 100%
+  );
+  border-radius: 999px;
+  filter: blur(0.4px);
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+/* Interacción al pasar cursor o tocar */
+.lily-stage.is-bloomed .petal-visual:hover {
+  transform: translateY(-4%) scale(1.04);
+  filter: drop-shadow(0 16px 24px rgba(74, 38, 28, 0.28));
+}
+
+.petal-slot.layer-outer .petal-visual {
+  filter: drop-shadow(0 6px 12px rgba(74, 52, 24, 0.16));
+}
+
+.petal-slot.layer-inner .petal-visual {
+  filter: drop-shadow(0 10px 16px rgba(72, 28, 42, 0.22));
+}
+
+.petal-slot:hover {
+  z-index: 20;
+}
+
+/* Imagen real PNG: respeta su proporción natural alargada de lirio */
+.petal-real-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  display: block;
+  pointer-events: none;
+}
+
+/* Dorso abaxial: crema pálido verdoso propio del capullo exterior */
+.petal-real-img.is-back-tint {
+  filter: brightness(0.95) saturate(0.40) sepia(0.18) hue-rotate(24deg);
+}
+
+/* SVG orgánico de lirio */
+.petal-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Indicador discreto de carta leída vs nueva */
+.petal-marker {
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  transform: translateX(-50%) translateZ(4px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(184, 93, 104, 0.78);
+  border: 2px solid #fffdf8;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  transition: opacity 0.45s ease, transform 0.3s ease;
+  pointer-events: none;
+}
+
+.petal-slot.petal-open .petal-marker {
+  opacity: 1;
+}
+
+.petal-visual.is-read .petal-marker {
+  background: var(--accent-gold);
+  transform: translateX(-50%) translateZ(4px) scale(0.8);
+  opacity: 0.7;
+}
+
+/* ====================================================================
+   CENTRO DEL LIRIO (ESTAMBRES Y PISTILO REALISTAS)
+   ==================================================================== */
+
+.lily-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 26%;
+  height: 26%;
+  transform: translate(-50%, -50%) translateZ(4px) scale(0.12);
+  z-index: 15;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.stamen-group {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, rgba(212, 224, 155, 0.78) 0%, rgba(236, 178, 188, 0.22) 38%, transparent 65%);
+  border-radius: 50%;
+}
+
+.stamen {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  width: 3px;
+  height: 44%;
+  margin-left: -1.5px;
+  background: linear-gradient(to top, #c5d18c 0%, #eab5be 45%, #f5dfe0 100%);
+  border-radius: 2px;
+  transform-origin: bottom center;
+  box-shadow: 0 2px 4px rgba(60, 20, 30, 0.16);
+}
+
+.stamen::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%) rotate(28deg);
+  width: 13px;
+  height: 6px;
+  border-radius: 5px;
+  background: radial-gradient(circle at 35% 35%, #b85d22, #7a340b);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.28);
+}
+
+.stamen.s1 { transform: rotate(12deg); height: 42%; }
+.stamen.s2 { transform: rotate(72deg); height: 45%; }
+.stamen.s3 { transform: rotate(132deg); height: 41%; }
+.stamen.s4 { transform: rotate(192deg); height: 44%; }
+.stamen.s5 { transform: rotate(252deg); height: 40%; }
+.stamen.s6 { transform: rotate(312deg); height: 43%; }
+
+.pistil {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f5cbd5, #c4687d 65%, #99a863 100%);
+  box-shadow: 0 3px 8px rgba(68, 28, 38, 0.3);
+}
+
+/* Pie de página del lirio */
+.lily-footer {
+  position: relative;
+  z-index: 5;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  color: rgba(247, 243, 232, 0.92);
+  text-shadow: 0 2px 8px rgba(8, 16, 8, 0.65);
+}
+
+.lily-footer > * {
+  pointer-events: auto;
+}
+
+.petals-progress {
+  display: none;
+}
+
+.time-cycle-pills {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: rgba(16, 26, 17, 0.46);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 250, 238, 0.24);
+  padding: 3px 4px;
+  border-radius: 999px;
+}
+
+.time-pill {
+  background: transparent;
+  border: 1px solid transparent;
+  color: rgba(244, 240, 228, 0.80);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+}
+
+.time-pill:hover {
+  color: #ffffff;
+  background: rgba(255, 250, 238, 0.12);
+}
+
+.time-pill.is-active {
+  background: rgba(232, 198, 134, 0.26);
+  border-color: rgba(255, 242, 206, 0.48);
+  color: #fffdf6;
+}
+
+.time-pill.is-auto-current:not(.is-active) {
+  border-color: rgba(255, 242, 206, 0.26);
+  color: rgba(255, 250, 238, 0.94);
+}
+
+.time-pill-auto {
+  border-left: 1px solid rgba(255, 250, 238, 0.14);
+  margin-left: 2px;
+  padding-left: 11px;
+}
+
+body.is-wallpaper-mode .lily-footer,
+body.is-wallpaper-mode .petal-cursor-aura {
+  display: none !important;
+}
+
+.replay-btn {
+  background: rgba(16, 26, 17, 0.44);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 250, 238, 0.28);
+  color: rgba(250, 246, 236, 0.94);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.replay-btn:hover {
+  background-color: rgba(25, 40, 26, 0.68);
+  border-color: rgba(255, 250, 238, 0.46);
+  color: #ffffff;
+}
+
+.diurnal-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(16, 26, 17, 0.44);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 250, 238, 0.24);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.diurnal-label {
+  font-size: 0.75rem;
+  color: rgba(248, 244, 234, 0.90);
+  letter-spacing: 0.03em;
+}
+
+.diurnal-slider {
+  width: 92px;
+  accent-color: var(--accent-lily);
+  cursor: pointer;
+}
+
+/* ====================================================================
+   MODAL DE CARTA POR PÉTALO
+   ==================================================================== */
+
+.letter-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  transition: opacity 0.35s ease;
+}
+
+.letter-modal.hidden-modal {
+  display: none;
+  opacity: 0;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(45, 34, 21, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.letter-sheet {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 560px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background:
+    radial-gradient(ellipse at center, rgba(247, 237, 214, 0.16) 45%, rgba(92, 62, 28, 0.24) 100%),
+    url('../assets/paper/papel-avejentado.jpg') center / cover no-repeat,
+    #d6be92;
+  border: 1px solid rgba(98, 70, 38, 0.55);
+  border-radius: 3px;
+  padding: 42px 38px 34px;
+  box-shadow:
+    0 28px 60px rgba(24, 16, 8, 0.45),
+    0 4px 12px rgba(32, 20, 10, 0.28),
+    inset 0 0 46px rgba(105, 72, 34, 0.26),
+    inset 0 0 12px rgba(74, 48, 22, 0.22);
+  animation: sheetReveal 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes sheetReveal {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.close-letter-btn {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(107, 88, 68, 0.25);
+  background: rgba(255, 252, 245, 0.7);
+  color: var(--ink-secondary);
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.close-letter-btn:hover {
+  background: rgba(107, 88, 68, 0.14);
+  transform: rotate(90deg);
+}
+
+.letter-header {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  border-bottom: 1px dashed rgba(86, 62, 38, 0.32);
+  padding-bottom: 10px;
+  margin-bottom: 18px;
+  gap: 8px;
+}
+
+.letter-subtitle {
+  font-family: var(--font-typewriter);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.20em;
+  color: rgba(124, 52, 56, 0.88);
+  font-weight: 400;
+}
+
+.letter-date-note {
+  font-family: var(--font-typewriter);
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+.letter-date-note:empty {
+  display: none;
+}
+
+.letter-title {
+  font-family: var(--font-typewriter);
+  font-size: 1.62rem;
+  font-weight: 400;
+  color: rgba(34, 24, 16, 0.92);
+  text-align: center;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 0.5px rgba(42, 28, 16, 0.35);
+  margin-bottom: 22px;
+  line-height: 1.3;
+}
+
+.letter-photo-wrap {
+  margin-bottom: 18px;
+  border: 6px solid #fffdf7;
+  box-shadow: 0 6px 16px rgba(68, 49, 23, 0.16);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.letter-photo-wrap.hidden-photo {
+  display: none;
+}
+
+.letter-photo-wrap img {
+  width: 100%;
+  max-height: 260px;
+  object-fit: cover;
+  display: block;
+}
+
+.letter-body {
+  font-family: var(--font-typewriter);
+  font-size: 1.01rem;
+  line-height: 1.84;
+  color: rgba(36, 26, 18, 0.90);
+  text-align: center;
+  white-space: pre-line;
+  letter-spacing: 0.01em;
+  text-shadow: 0 0.4px 0.6px rgba(48, 34, 20, 0.22);
+  margin-bottom: 8px;
+}
+
+.letter-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px dashed rgba(107, 88, 68, 0.25);
+  padding-top: 16px;
+  gap: 8px;
+}
+
+.letter-nav-btn {
+  background: transparent;
+  border: none;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: 4px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.letter-nav-btn:hover {
+  background-color: rgba(107, 88, 68, 0.08);
+  color: var(--ink-primary);
+}
+
+.letter-counter {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--ink-muted);
+}
+
+/* ====================================================================
+   CURSOR PERMANENTE: BOLITA DE AURA AZULADA
+   ==================================================================== */
+
+@media (pointer: fine) {
+  html, body, body * {
+    cursor: none !important;
+  }
+}
+
+.petal-cursor-aura {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 120;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.85);
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(198, 234, 255, 0.88) 28%,
+    rgba(102, 186, 255, 0.52) 60%,
+    rgba(72, 162, 248, 0) 100%
+  );
+  box-shadow:
+    0 0 12px 3px rgba(88, 178, 255, 0.58),
+    0 0 26px 8px rgba(132, 206, 255, 0.34);
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.petal-cursor-aura.is-visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(0.92);
+  animation: orbBreath 2.2s ease-in-out infinite;
+}
+
+.petal-cursor-aura.is-visible.is-active {
+  transform: translate(-50%, -50%) scale(1.28);
+  box-shadow:
+    0 0 18px 6px rgba(110, 198, 255, 0.82),
+    0 0 38px 14px rgba(155, 220, 255, 0.50);
+}
+
+@keyframes orbBreath {
+  0%, 100% {
+    filter: brightness(0.96);
+  }
+  50% {
+    filter: brightness(1.12);
+  }
+}
+
+@keyframes fadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ====================================================================
+   MEDIA QUERIES — RESPONSIVO PC & MÓVIL
+   ==================================================================== */
+
+@media (max-width: 600px) {
+  .lock-title {
+    font-size: 2rem;
+  }
+
+  .code-slots {
+    gap: 12px;
+  }
+
+  .code-slot {
+    width: 72px;
+    height: 88px;
+  }
+
+  .letter-tile {
+    width: 58px;
+    height: 70px;
+  }
+
+  .tile-char {
+    font-size: 1.9rem;
+  }
+
+  .lily-heading {
+    font-size: 1.9rem;
+  }
+
+  .lily-stage {
+    width: 100%;
+    height: 100%;
+  }
+
+  .letter-sheet {
+    padding: 32px 22px 24px;
+  }
+
+  .letter-title {
+    font-size: 1.65rem;
+  }
+
+  .letter-body {
+    font-size: 1.12rem;
+  }
+}
