@@ -62,9 +62,9 @@ window.LILY_CONFIG = {
       twist: [-1.8, 4.0, -3.0, 4.5, -3.0, 1.5],
       petalImage: "assets/petals/petalo-3.png",
       subtitle: "Pétalo III",
-      title: "Los pequeños detalles tuyos",
-      dateNote: "Lo que observo en silencio",
-      letter: `Me sé tus gestos de memoria: la forma en que te emocionas contando algo que te apasiona, tu voz cuando recién te despiertas y esa ternura que no puedes esconder aunque intentes hacerte la seria.\n\nTodo eso me enamora todos los días un poquito más.`,
+      title: "Todas las mañanas",
+      dateNote: "",
+      letter: `Mi niña hermosa de mi corazón, quiero decirte que todas las mañanas pienso en ti, pienso en como seria si estuvieses a mi lado, en darte un besito, en mimarte, en dejarte descansar, en mirarte porque estas viva y me amas, y yo te amo y estoy vivo para amarte, eso se me hace maravilloso.\n\nTe extraño tanto mi princesita de mi corazón, estoy tan enamorado de ti, estoy tan feliz de estar contigo y estoy tan feliz de que queramos formar una familia juntos, de que queramos vivir juntos por siempre.\n\nMe aterra la idea de no verte nunca mas y también me aterra la idea de que nuestro amor se pierda pero, creo que solo son pensamientos traicioneros, no pienso hacer nunca nada que te haga daño porque tu vida es como la mia y tu dolor es mi dolor, y no solo por eso, sino, porque eres el amor de mi vida.\n\nEsta cartita son pensamientos que tengo, algo enredados pero son todo lo que significa que te amo mucho corazón.`,
       photo: null
     },
     {
@@ -75,9 +75,9 @@ window.LILY_CONFIG = {
       twist: [1.0, -4.0, 3.5, -3.0, 4.0, -2.0],
       petalImage: "assets/petals/petalo-4.png",
       subtitle: "Pétalo IV",
-      title: "Nuestras risas guardadas",
-      dateNote: "Archivo secreto",
-      letter: `Hay momentos contigo que sigo recordando de la nada y me hacen sonreír solo.\n\nGracias por ser mi cómplice, mi calma cuando los días pesan y la persona con la que quiero seguir coleccionando anécdotas raras y bonitas.`,
+      title: "Nuestros recuerdos",
+      dateNote: "",
+      letter: `Corazón de melón.\n\nHay algo que casi nunca lo decimos, creo que porque somos felices y disfrutamos nuestra felicidad juntos siempre, pero, que tan felices somos comparado con lo que éramos hace mucho tiempo atrás. No hay recuerdo bonito contigo que no recuerde con añoranza porque cada día que pasa te quiero ver para intentar crear un nuevo recuerdo contigo.\n\nDe verdad extraño verte y abrazarte, pero no me malinterpretes, también amo compartir contigo nuestra distancia, no me quejo de nada pues tu amor me hace sentir plenamente feliz en todo lo que puedas imaginar.\n\nTe amo mi bebé hermosa.`,
       photo: null
     },
     {
@@ -88,9 +88,9 @@ window.LILY_CONFIG = {
       twist: [1.2, 2.5, -4.0, 3.0, -2.5, 3.0],
       petalImage: "assets/petals/petalo-5.png",
       subtitle: "Pétalo V",
-      title: "Lo mucho que te admiro",
-      dateNote: "Para que nunca lo olvides",
-      letter: `Más allá de lo hermosa que eres, admiro tu fuerza, tu corazón noble y la manera en que luchas por tus metas.\n\nEstoy profundamente orgulloso de la mujer que eres y de verte crecer cada año.`,
+      title: "Me fascinas",
+      dateNote: "",
+      letter: `Amor, quiero confesarte que estoy enamorado de ti, me gustas mucho, se siente tan lindo entrar a mi galería y ver tus fotitos hermosas porque eres mi sueño, siempre lo diré, eres mi mas grande sueño, te veo y me siento orgulloso de ti, de lo que eres y por tenerte.\n\nMe gustan mucho tus ojitos color caramelo porque hacen que tu mirada se vea hermosa, profunda e hipnótica, esa mirada que tienes hace que me duela el corazón y me dan ganas de comerte a besos.\n\nEse pelito que parece un algodón de azúcar moreno, pero uno muy perfecto, brillante como escultura, no dan ganas de comerlo, solo de admirarlo y tu piel hermosa, esa piel de color y sabor de manjar, brillante, suave, tersa.\n\nTu contextura tan suave y blandita, tu olor, tu tamaño, tu calor, me fascinas mi vida, quiero que sepas que todos los días me fascinas.`,
       photo: null
     },
     {
