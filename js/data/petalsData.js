@@ -101,9 +101,9 @@ window.LILY_CONFIG = {
       twist: [-1.5, -2.5, 4.5, -3.5, 2.5, -2.5],
       petalImage: "assets/petals/petalo-6.png",
       subtitle: "Pétalo VI",
-      title: "El 21 de Diciembre",
-      dateNote: "La promesa",
-      letter: `Este lirio es apenas el preludio.\n\nPrepárate para celebrar tu cumpleaños como te mereces. No importa cuántos kilómetros nos separen ese día: todo mi corazón y mi cariño estarán contigo.\n\nFeliz pre-cumpleaños, mi niña bonita.\n\nCon todo mi amor.`,
+      title: "Cartas de cada día",
+      dateNote: "",
+      letter: `Negrita, espero que te hayan gustado las cartas que hice para ti.\n\nLas hice con todo mi corazón y, lo más importante, las hice en momentos en los cuales pensé muchas cosas bonitas de ti.\n\nSe me hace diferente, pues siento que los dos nos tratamos muy bonito todo el rato y a cada rato, y eso me hace sentir muy bien también porque, a pesar de que las cartas son muy bonitas, todos nuestros días también son cartas muy bonitas que cada día leemos.\n\nCartas que nos hacen sentir tristes a veces, cartas que a veces nos hacen enojar, pero son las cartas de amor más bonitas que he leído en toda mi vida.\n\nEstoy muy agradecido de haberme encontrado contigo en la vida, como siempre digo, y espero que este año que viene, junto con tu cumpleaños y Año Nuevo, puedas agarrar un pedacito más de vida para tu corazón y así quedes feliz para la eternidad.\n\nTe amo, mi negrita hermosa.\n\nFeliz cumpleaños.`,
       photo: null
     }
   ]
