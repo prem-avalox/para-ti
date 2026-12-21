@@ -28,6 +28,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const lilyScreen = document.getElementById('lily-screen');
   const lily3dCanvas = document.getElementById('lily-3d-canvas');
   const petalsProgressEl = document.getElementById('petals-progress');
+  const controlsPanel = document.getElementById('lily-controls-panel');
+  const toggleControlsBtn = document.getElementById('toggle-controls-btn');
   const replayBloomBtn = document.getElementById('replay-bloom-btn');
   const bloomCycleSlider = document.getElementById('bloom-cycle-slider');
   const timePills = Array.from(document.querySelectorAll('#time-cycle-pills .time-pill'));
@@ -393,6 +395,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function startAutoTimeSync() {
     state.isAutoTime = true;
+    if (controlsPanel) controlsPanel.classList.add('is-auto-synced');
     syncAutoTime(true);
     if (!state.autoTimerId) {
       state.autoTimerId = setInterval(() => syncAutoTime(true), 60000);
@@ -401,6 +404,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function stopAutoTimeSync() {
     state.isAutoTime = false;
+    if (controlsPanel) controlsPanel.classList.remove('is-auto-synced');
     if (state.autoTimerId) {
       clearInterval(state.autoTimerId);
       state.autoTimerId = null;
@@ -441,6 +445,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function setupLilyEvents() {
+    if (toggleControlsBtn && controlsPanel) {
+      toggleControlsBtn.addEventListener('click', () => {
+        const collapsed = controlsPanel.classList.toggle('is-collapsed');
+        toggleControlsBtn.setAttribute('aria-expanded', String(!collapsed));
+      });
+    }
+
     replayBloomBtn.addEventListener('click', () => {
       triggerBloom();
     });

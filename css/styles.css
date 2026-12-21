@@ -631,125 +631,376 @@ body.is-meadow-active .paper-background {
   box-shadow: 0 3px 8px rgba(68, 28, 38, 0.3);
 }
 
-/* Pie de página del lirio */
-.lily-footer {
-  position: relative;
-  z-index: 5;
-  pointer-events: none;
+/* Panel eskeumórfico superior izquierdo (instrumento botánico táctil) */
+.lily-controls-panel {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+  z-index: 25;
+  width: 312px;
+  max-width: calc(100vw - 32px);
+  pointer-events: auto;
   user-select: none;
   -webkit-user-select: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  font-size: 0.85rem;
-  color: rgba(247, 243, 232, 0.92);
-  text-shadow: 0 2px 8px rgba(8, 16, 8, 0.65);
+  border-radius: 14px;
+  padding: 11px 13px 13px;
+  color: #f4ead6;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 240, 205, 0.014) 0px,
+      rgba(255, 240, 205, 0.014) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(168deg, rgba(58, 45, 32, 0.92) 0%, rgba(36, 28, 20, 0.94) 54%, rgba(25, 19, 13, 0.96) 100%);
+  border: 1px solid rgba(212, 175, 108, 0.44);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 192, 0.28),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.52),
+    0 14px 32px rgba(6, 10, 6, 0.52),
+    0 4px 10px rgba(0, 0, 0, 0.36);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: width 0.25s ease, box-shadow 0.25s ease;
 }
 
-.lily-footer > * {
-  pointer-events: auto;
+/* Tornillos de latón sutiles en esquinas inferiores */
+.lily-controls-panel::before,
+.lily-controls-panel::after {
+  content: '';
+  position: absolute;
+  bottom: 7px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f4dc9e, #9b7434 70%, #523b16 100%);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.7);
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.lily-controls-panel::before { left: 8px; }
+.lily-controls-panel::after { right: 8px; }
+
+.controls-deck-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(216, 180, 114, 0.16);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+}
+
+.controls-brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.controls-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffe69a 0%, #c98f32 62%, #6e4812 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.5),
+    0 0 6px rgba(235, 182, 82, 0.45);
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.lily-controls-panel.is-auto-synced .controls-led {
+  background: radial-gradient(circle at 35% 35%, #d6ffbe 0%, #6ac952 60%, #2a631d 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.65),
+    0 0 9px rgba(124, 232, 92, 0.75);
+}
+
+.controls-title {
+  font-family: var(--font-typewriter);
+  font-size: 0.72rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: rgba(236, 217, 178, 0.86);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.75), 0 1px 0 rgba(255, 235, 195, 0.08);
+}
+
+.controls-collapse-btn {
+  width: 24px;
+  height: 22px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #f3e4c3;
+  background: linear-gradient(180deg, #5d4a35 0%, #3d2f20 100%);
+  border: 1px solid rgba(212, 175, 108, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 196, 0.28),
+    0 2px 3px rgba(0, 0, 0, 0.45);
+  transition: transform 0.15s ease, filter 0.2s ease;
+}
+
+.controls-collapse-btn:hover {
+  filter: brightness(1.1);
+}
+
+.controls-collapse-btn:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.collapse-chevron {
+  font-size: 0.72rem;
+  line-height: 1;
+  transition: transform 0.24s ease;
+}
+
+.lily-controls-panel.is-collapsed {
+  width: auto;
+  padding: 8px 11px;
+}
+
+.lily-controls-panel.is-collapsed .controls-deck-header {
+  padding-bottom: 0;
+  border-bottom: none;
+  box-shadow: none;
+}
+
+.lily-controls-panel.is-collapsed .controls-deck-body {
+  display: none;
+}
+
+.lily-controls-panel.is-collapsed .collapse-chevron {
+  transform: rotate(-90deg);
+}
+
+.controls-deck-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+}
+
+.control-section {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.control-section-label {
+  font-family: var(--font-sans);
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(218, 196, 152, 0.72);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.75);
+  padding-left: 2px;
 }
 
 .petals-progress {
   display: none;
 }
 
+/* Canal empotrado para las teclas físicas del ciclo del día */
 .time-cycle-pills {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  background: rgba(16, 26, 17, 0.46);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 250, 238, 0.24);
-  padding: 3px 4px;
-  border-radius: 999px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  background: linear-gradient(180deg, rgba(14, 10, 7, 0.88) 0%, rgba(24, 18, 12, 0.84) 100%);
+  border: 1px solid rgba(0, 0, 0, 0.65);
+  border-bottom-color: rgba(255, 232, 188, 0.14);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.72),
+    inset 0 -1px 0 rgba(255, 235, 196, 0.08);
+  padding: 5px;
+  border-radius: 10px;
 }
 
 .time-pill {
-  background: transparent;
-  border: 1px solid transparent;
-  color: rgba(244, 240, 228, 0.80);
-  padding: 4px 10px;
-  border-radius: 999px;
+  position: relative;
+  background: linear-gradient(180deg, #524231 0%, #3a2d20 62%, #2f2419 100%);
+  border: 1px solid rgba(196, 159, 98, 0.28);
+  border-top-color: rgba(255, 232, 186, 0.24);
+  border-bottom-color: rgba(12, 8, 5, 0.85);
+  color: rgba(244, 232, 208, 0.88);
+  padding: 5px 6px;
+  border-radius: 6px;
   font-family: var(--font-sans);
-  font-size: 0.76rem;
-  letter-spacing: 0.02em;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.65);
   cursor: pointer;
-  transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 208, 0.18),
+    0 2px 3px rgba(0, 0, 0, 0.52);
+  transition: transform 0.12s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .time-pill:hover {
-  color: #ffffff;
-  background: rgba(255, 250, 238, 0.12);
+  color: #fffaf0;
+  background: linear-gradient(180deg, #63503b 0%, #463727 100%);
+}
+
+.time-pill:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.72);
 }
 
 .time-pill.is-active {
-  background: rgba(232, 198, 134, 0.26);
-  border-color: rgba(255, 242, 206, 0.48);
+  background: linear-gradient(180deg, #c69648 0%, #9b6f2b 58%, #7d551b 100%);
+  border-color: rgba(255, 230, 174, 0.62);
+  border-top-color: rgba(255, 245, 214, 0.55);
   color: #fffdf6;
+  text-shadow: 0 1px 1px rgba(48, 28, 4, 0.7);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 246, 216, 0.48),
+    inset 0 -1px 2px rgba(56, 32, 6, 0.45),
+    0 0 10px rgba(226, 172, 76, 0.34),
+    0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
 .time-pill.is-auto-current:not(.is-active) {
-  border-color: rgba(255, 242, 206, 0.26);
-  color: rgba(255, 250, 238, 0.94);
+  border-color: rgba(236, 198, 120, 0.55);
+  color: #fff2cf;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 200, 0.24),
+    0 0 6px rgba(220, 178, 92, 0.26),
+    0 2px 3px rgba(0, 0, 0, 0.5);
 }
 
 .time-pill-auto {
-  border-left: 1px solid rgba(255, 250, 238, 0.14);
-  margin-left: 2px;
-  padding-left: 11px;
+  border-left: none;
+  margin-left: 0;
+  padding-left: 6px;
 }
 
+.time-pill-auto.is-active {
+  background: linear-gradient(180deg, #5d8b46 0%, #41682e 65%, #325122 100%);
+  border-color: rgba(186, 242, 150, 0.58);
+  box-shadow:
+    inset 0 1px 2px rgba(226, 255, 206, 0.42),
+    0 0 10px rgba(110, 206, 86, 0.32),
+    0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+body.is-wallpaper-mode .lily-controls-panel,
 body.is-wallpaper-mode .lily-footer,
 body.is-wallpaper-mode .petal-cursor-aura {
   display: none !important;
 }
 
-.replay-btn {
-  background: rgba(16, 26, 17, 0.44);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 250, 238, 0.28);
-  color: rgba(250, 246, 236, 0.94);
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-family: var(--font-sans);
-  font-size: 0.8rem;
-  cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
-
-.replay-btn:hover {
-  background-color: rgba(25, 40, 26, 0.68);
-  border-color: rgba(255, 250, 238, 0.46);
-  color: #ffffff;
-}
-
+/* Deslizador táctil empotrado con perilla metálica de latón */
 .diurnal-control {
   display: flex;
   align-items: center;
-  gap: 8px;
-  background: rgba(16, 26, 17, 0.44);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 250, 238, 0.24);
-  padding: 4px 12px;
-  border-radius: 999px;
+  gap: 9px;
+  background: linear-gradient(180deg, rgba(16, 11, 7, 0.85) 0%, rgba(28, 21, 14, 0.82) 100%);
+  border: 1px solid rgba(0, 0, 0, 0.62);
+  border-bottom-color: rgba(255, 232, 188, 0.14);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.68),
+    inset 0 -1px 0 rgba(255, 235, 196, 0.08);
+  padding: 7px 10px;
+  border-radius: 10px;
 }
 
 .diurnal-label {
-  font-size: 0.75rem;
-  color: rgba(248, 244, 234, 0.90);
-  letter-spacing: 0.03em;
+  font-family: var(--font-sans);
+  font-size: 0.71rem;
+  color: rgba(236, 222, 194, 0.84);
+  letter-spacing: 0.02em;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.75);
 }
 
 .diurnal-slider {
-  width: 92px;
-  accent-color: var(--accent-lily);
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #0b0805 0%, #1d1610 100%);
+  border: 1px solid rgba(255, 232, 188, 0.12);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9);
   cursor: pointer;
+}
+
+.diurnal-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #fff4cf 0%, #d4a656 48%, #855e22 88%, #4d340f 100%);
+  border: 1px solid rgba(255, 240, 198, 0.7);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.65),
+    0 2px 5px rgba(0, 0, 0, 0.75);
+  cursor: grab;
+  transition: transform 0.14s ease, filter 0.16s ease;
+}
+
+.diurnal-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.08);
+  filter: brightness(1.08);
+}
+
+.diurnal-slider::-webkit-slider-thumb:active {
+  cursor: grabbing;
+  transform: scale(0.98);
+}
+
+.diurnal-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #fff4cf 0%, #d4a656 48%, #855e22 88%, #4d340f 100%);
+  border: 1px solid rgba(255, 240, 198, 0.7);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.75);
+  cursor: grab;
+}
+
+/* Botón mecánico convexo de acción principal */
+.control-section-action {
+  padding-top: 2px;
+}
+
+.replay-btn {
+  width: 100%;
+  background: linear-gradient(180deg, #64503b 0%, #443525 58%, #34281b 100%);
+  border: 1px solid rgba(216, 178, 110, 0.44);
+  border-top-color: rgba(255, 236, 194, 0.36);
+  border-bottom-color: rgba(12, 8, 5, 0.9);
+  color: #f9eed9;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 0.77rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.7);
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 238, 200, 0.28),
+    0 3px 6px rgba(0, 0, 0, 0.48);
+  transition: transform 0.12s ease, background 0.2s ease, filter 0.2s ease, box-shadow 0.15s ease;
+}
+
+.replay-btn:hover {
+  filter: brightness(1.1);
+  color: #ffffff;
+}
+
+.replay-btn:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.72),
+    0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
 /* ====================================================================
@@ -1043,6 +1294,19 @@ body.is-wallpaper-mode .petal-cursor-aura {
   .lily-stage {
     width: 100%;
     height: 100%;
+  }
+
+  .lily-controls-panel {
+    top: max(10px, env(safe-area-inset-top));
+    left: max(10px, env(safe-area-inset-left));
+    width: 264px;
+    max-width: calc(100vw - 20px);
+    padding: 9px 11px 11px;
+  }
+
+  .time-pill {
+    font-size: 0.68rem;
+    padding: 4px 5px;
   }
 
   .letter-sheet {

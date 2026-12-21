@@ -165,6 +165,8 @@ window.Lily3DController = class Lily3DController {
 
     this.initScene();
     this.buildLily();
+    this.initFastDepthProxies();
+    this.applyCurrentAtmosphere();
     this.setupInteractions();
     this.animate();
   }
@@ -1445,11 +1447,15 @@ window.Lily3DController = class Lily3DController {
     const segsH = 4;
     const bladeVerts = [];
     const bladeUvs = [];
+    const bladeCurvePow = [];
+    const bladeFlexPow = [];
     const bladeIndices = [];
 
     for (let iy = 0; iy <= segsH; iy++) {
       const h = iy / segsH;
       const taper = Math.max(0.0, 1.0 - Math.pow(h, 1.38));
+      const cPow = Math.pow(Math.max(h, 0.0001), 1.65);
+      const fPow = Math.pow(Math.max(h, 0.0001), 1.75);
       for (let ix = 0; ix < 3; ix++) {
         const u = ix - 1; // -1 (izquierda), 0 (nervadura central), +1 (derecha)
         const halfW = u * 0.5 * taper;
@@ -1457,6 +1463,8 @@ window.Lily3DController = class Lily3DController {
         const vCrease = Math.abs(u) * 0.14 * (1.0 - h * 0.7);
         bladeVerts.push(halfW, vCrease, h);
         bladeUvs.push((u + 1) * 0.5, h);
+        bladeCurvePow.push(cPow);
+        bladeFlexPow.push(fPow);
       }
     }
     for (let iy = 0; iy < segsH; iy++) {
@@ -1469,6 +1477,8 @@ window.Lily3DController = class Lily3DController {
     const bladeGeo = new THREE.BufferGeometry();
     bladeGeo.setAttribute('position', new THREE.Float32BufferAttribute(bladeVerts, 3));
     bladeGeo.setAttribute('uv', new THREE.Float32BufferAttribute(bladeUvs, 2));
+    bladeGeo.setAttribute('aCurvePow', new THREE.Float32BufferAttribute(bladeCurvePow, 1));
+    bladeGeo.setAttribute('aFlexPow', new THREE.Float32BufferAttribute(bladeFlexPow, 1));
     bladeGeo.setIndex(bladeIndices);
 
     // Semilla determinista para distribución botánica en manojos (tufts)
@@ -1506,6 +1516,8 @@ window.Lily3DController = class Lily3DController {
         attribute float aLean;
         attribute float aScaleW;
         attribute float aScaleH;
+        attribute float aCurvePow;
+        attribute float aFlexPow;
 
         uniform float uTime;
 
@@ -1538,8 +1550,8 @@ window.Lily3DController = class Lily3DController {
           local.y *= aScaleW;
           local.z *= aScaleH;
 
-          // Curvatura parabólica natural de cada brizna hacia afuera
-          float curve = pow(h, 1.65) * aLean * aScaleH;
+          // Curvatura parabólica natural de cada brizna hacia afuera (prehorneada sin pow por vértice)
+          float curve = aCurvePow * aLean * aScaleH;
           local.y += curve;
           local.z -= curve * curve * 0.22;
 
@@ -1561,7 +1573,7 @@ window.Lily3DController = class Lily3DController {
           float crossTurb = (0.15 + 0.85 * burstG) * (gNoise(uTime * 3.8 + aPhase * 23.1 - wp.y) - 0.5) * 0.065;
 
           float windStr = 0.02 + burstG * 0.22 + tremor;
-          float flex = pow(h, 1.75) * aScaleH;
+          float flex = aFlexPow * aScaleH;
           float wx = windStr * 0.88 * flex;
           float wy = (windStr * 0.42 + crossTurb) * flex;
 
@@ -1695,6 +1707,8 @@ window.Lily3DController = class Lily3DController {
           attribute float aLean;
           attribute float aScaleW;
           attribute float aScaleH;
+          attribute float aCurvePow;
+          attribute float aFlexPow;
           uniform float uTime;
           float gdHash(float n) {
             return fract(sin(n * 127.1 + 311.7) * 43758.5453123);
@@ -1709,11 +1723,10 @@ window.Lily3DController = class Lily3DController {
         .replace(
           '#include <begin_vertex>',
           `vec3 transformed = vec3(position);
-          float hD = max(position.z, 0.0001);
           transformed.x *= aScaleW;
           transformed.y *= aScaleW;
           transformed.z *= aScaleH;
-          float curveD = pow(hD, 1.65) * aLean * aScaleH;
+          float curveD = aCurvePow * aLean * aScaleH;
           transformed.y += curveD;
           transformed.z -= curveD * curveD * 0.22;`
         )
@@ -1734,7 +1747,7 @@ window.Lily3DController = class Lily3DController {
           float tremorD = burstD * (gdNoise(uTime * 5.8 + aPhase * 17.3 + wpD.x) - 0.5) * 0.085;
           float crossTurbD = (0.15 + 0.85 * burstD) * (gdNoise(uTime * 3.8 + aPhase * 23.1 - wpD.y) - 0.5) * 0.065;
           float windStrD = 0.02 + burstD * 0.22 + tremorD;
-          float flexD = pow(hD, 1.75) * aScaleH;
+          float flexD = aFlexPow * aScaleH;
           float wxD = windStrD * 0.88 * flexD;
           float wyD = (windStrD * 0.42 + crossTurbD) * flexD;
           vec4 worldMoved = modelMatrix * mvPosition;
@@ -2062,6 +2075,7 @@ window.Lily3DController = class Lily3DController {
         );
     };
     shrubLeavesMesh.customDepthMaterial = shrubDepthMat;
+    this.shrubLeavesMesh = shrubLeavesMesh;
     this.shrubGroup.add(shrubLeavesMesh);
   }
 
@@ -2568,12 +2582,16 @@ window.Lily3DController = class Lily3DController {
     // Guardar posiciones base y factor flexible t∈[0..1] para doblar el estilo en cada ráfaga de viento
     const sPos = styleGeo.attributes.position;
     const ringT = new Float32Array(sPos.count);
+    const pistilFlexPow = new Float32Array(sPos.count);
     for (let i = 0; i < sPos.count; i++) {
       const ringIdx = Math.floor(i / (radSegs + 1));
-      ringT[i] = Math.min(1, ringIdx / tubeSegs);
+      const tVal = Math.min(1, ringIdx / tubeSegs);
+      ringT[i] = tVal;
+      pistilFlexPow[i] = Math.pow(tVal, 1.6);
     }
     this.pistilRestPos = new Float32Array(sPos.array);
     this.pistilRingT = ringT;
+    this.pistilFlexPow = pistilFlexPow;
     this.pistilTipBase = new THREE.Vector3(0.14, -0.44, 0.96);
 
     this.pistilStyle = new THREE.Mesh(styleGeo, styleMat);
@@ -2958,9 +2976,9 @@ window.Lily3DController = class Lily3DController {
         const sAttr = this.pistilStyle.geometry.attributes.position;
         const arr = sAttr.array;
         const rest = this.pistilRestPos;
-        const rt = this.pistilRingT;
+        const fPow = this.pistilFlexPow;
         for (let i = 0; i < sAttr.count; i++) {
-          const flex = Math.pow(rt[i], 1.6);
+          const flex = fPow[i];
           const b = i * 3;
           arr[b] = rest[b] + pxW * flex;
           arr[b + 1] = rest[b + 1] + pyW * flex;
@@ -3009,13 +3027,17 @@ window.Lily3DController = class Lily3DController {
         const fGeo = new THREE.TubeGeometry(curve, tubeSegs, 0.019, radSegs, false);
         const fPos = fGeo.attributes.position;
         const fRingT = new Float32Array(fPos.count);
+        const fFlexPow = new Float32Array(fPos.count);
         for (let i = 0; i < fPos.count; i++) {
           const rIdx = Math.floor(i / (radSegs + 1));
-          fRingT[i] = Math.min(1, rIdx / tubeSegs);
+          const tVal = Math.min(1, rIdx / tubeSegs);
+          fRingT[i] = tVal;
+          fFlexPow[i] = Math.pow(tVal, 1.68);
         }
         st.filamentMesh.geometry = fGeo;
         st.restPositions = new Float32Array(fPos.array);
         st.ringT = fRingT;
+        st.flexPow = fFlexPow;
         st.tipBase.copy(pts[2]);
         st.anther.scale.setScalar(this.lerp(0.58, 1.0, spreadP));
       });
@@ -3037,9 +3059,9 @@ window.Lily3DController = class Lily3DController {
       const fPos = st.filamentMesh.geometry.attributes.position;
       const arr = fPos.array;
       const rest = st.restPositions;
-      const rt = st.ringT;
+      const fPow = st.flexPow;
       for (let i = 0; i < fPos.count; i++) {
-        const flex = Math.pow(rt[i], 1.68);
+        const flex = fPow[i];
         const b = i * 3;
         arr[b] = rest[b] + wx * flex;
         arr[b + 1] = rest[b + 1] + wy * flex;
@@ -3118,8 +3140,153 @@ window.Lily3DController = class Lily3DController {
 
     this.updateCenterOrgans(globalP, windTime);
     this.updateSideBuds(windTime);
-    this.applyCurrentAtmosphere();
     this.updateCameraAngle(globalP);
+  }
+
+  // Prepara materiales de solo-profundidad (colorWrite:false) para evitar re-evaluar PBR/sombras/nubes en el pase de DoF
+  initFastDepthProxies() {
+    this.dofDepthSwaps = [];
+    this.dofHiddenObjs = [];
+
+    this.fastDepthOpaqueFront = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.FrontSide });
+    this.fastDepthOpaqueDouble = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
+    const alphaCutoutCache = new Map();
+
+    if (this.grassMat) {
+      this.fastDepthGrassMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: this.grassMat.uniforms.uTime
+        },
+        vertexShader: `
+          attribute float aPhase;
+          attribute float aLean;
+          attribute float aScaleW;
+          attribute float aScaleH;
+          attribute float aCurvePow;
+          attribute float aFlexPow;
+          uniform float uTime;
+          float fgdHash(float n) { return fract(sin(n * 127.1 + 311.7) * 43758.5453123); }
+          float fgdNoise(float x) {
+            float i = floor(x);
+            float f = fract(x);
+            float u = f * f * (3.0 - 2.0 * f);
+            return mix(fgdHash(i), fgdHash(i + 1.0), u);
+          }
+          void main() {
+            vec3 local = position;
+            local.x *= aScaleW;
+            local.y *= aScaleW;
+            local.z *= aScaleH;
+            float curve = aCurvePow * aLean * aScaleH;
+            local.y += curve;
+            local.z -= curve * curve * 0.22;
+            #ifdef USE_INSTANCING
+              vec4 worldBase = modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+              vec4 worldPos4 = modelMatrix * instanceMatrix * vec4(local, 1.0);
+            #else
+              vec4 worldBase = modelMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+              vec4 worldPos4 = modelMatrix * vec4(local, 1.0);
+            #endif
+            vec2 wp = worldBase.xy;
+            float front = uTime * 0.82 - (wp.x * 0.42 + wp.y * 0.34);
+            float macroG = 0.56 * fgdNoise(front * 0.90 + aPhase * 0.35) + 0.44 * fgdNoise(front * 2.25 + 11.3 + aPhase * 0.85);
+            float burstG = smoothstep(0.38, 0.88, macroG);
+            burstG = burstG * burstG * 0.68;
+            float tremor = burstG * (fgdNoise(uTime * 5.8 + aPhase * 17.3 + wp.x) - 0.5) * 0.085;
+            float crossTurb = (0.15 + 0.85 * burstG) * (fgdNoise(uTime * 3.8 + aPhase * 23.1 - wp.y) - 0.5) * 0.065;
+            float windStr = 0.02 + burstG * 0.22 + tremor;
+            float flex = aFlexPow * aScaleH;
+            float wx = windStr * 0.88 * flex;
+            float wy = (windStr * 0.42 + crossTurb) * flex;
+            worldPos4.x += wx;
+            worldPos4.y += wy;
+            worldPos4.z -= (wx * wx + wy * wy) * 0.26;
+            gl_Position = projectionMatrix * viewMatrix * worldPos4;
+          }
+        `,
+        fragmentShader: 'void main() { gl_FragColor = vec4(0.0); }',
+        colorWrite: false,
+        side: THREE.DoubleSide
+      });
+    }
+
+    if (this.shrubLeavesMesh) {
+      this.fastDepthShrubMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uShrubTime: this.shrubLeafTime
+        },
+        vertexShader: `
+          attribute float aPhase;
+          uniform float uShrubTime;
+          float fsbHash(float n) { return fract(sin(n * 127.1 + 311.7) * 43758.5453); }
+          float fsbNoise(float x) {
+            float i = floor(x);
+            float f = fract(x);
+            float u = f * f * (3.0 - 2.0 * f);
+            return mix(fsbHash(i), fsbHash(i + 1.0), u);
+          }
+          void main() {
+            vec3 pos = position;
+            float sbV = clamp(uv.y, 0.0, 1.0);
+            float sbFront = uShrubTime * 0.78 + aPhase * 6.0;
+            float sbGust = smoothstep(0.38, 0.88, 0.56 * fsbNoise(sbFront) + 0.44 * fsbNoise(sbFront * 2.1 + 5.7));
+            float sbFlex = sbV * sbV * (0.04 + 0.11 * sbGust);
+            pos.x += (fsbNoise(uShrubTime * 4.2 + aPhase * 17.0) - 0.5) * sbFlex;
+            pos.z -= sbFlex * 0.75;
+            #ifdef USE_INSTANCING
+              vec4 wp = modelMatrix * instanceMatrix * vec4(pos, 1.0);
+            #else
+              vec4 wp = modelMatrix * vec4(pos, 1.0);
+            #endif
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: 'void main() { gl_FragColor = vec4(0.0); }',
+        colorWrite: false,
+        side: THREE.DoubleSide
+      });
+    }
+
+    const auraSet = new Set(this.petalEntries.map(e => e.auraMesh).filter(Boolean));
+    if (this.scene) {
+      this.scene.traverse((obj) => {
+        if (!obj.isMesh && !obj.isInstancedMesh && !obj.isPoints) return;
+        if (obj === this.shadowPlane || obj === this.nightMotes || auraSet.has(obj)) {
+          this.dofHiddenObjs.push(obj);
+          return;
+        }
+        if (obj === this.grassMesh && this.fastDepthGrassMat) {
+          this.dofDepthSwaps.push({ mesh: obj, origMat: obj.material, fastMat: this.fastDepthGrassMat });
+          return;
+        }
+        if (obj === this.shrubLeavesMesh && this.fastDepthShrubMat) {
+          this.dofDepthSwaps.push({ mesh: obj, origMat: obj.material, fastMat: this.fastDepthShrubMat });
+          return;
+        }
+        const mat = obj.material;
+        if (!mat) return;
+        if (mat.alphaTest > 0 && mat.map) {
+          let cutMat = alphaCutoutCache.get(mat.map.uuid);
+          if (!cutMat) {
+            cutMat = new THREE.MeshBasicMaterial({
+              map: mat.map,
+              alphaTest: 0.35,
+              side: THREE.DoubleSide,
+              colorWrite: false
+            });
+            alphaCutoutCache.set(mat.map.uuid, cutMat);
+          }
+          this.dofDepthSwaps.push({ mesh: obj, origMat: mat, fastMat: cutMat });
+        } else {
+          const isDouble = mat.side === THREE.DoubleSide;
+          this.dofDepthSwaps.push({
+            mesh: obj,
+            origMat: mat,
+            fastMat: isDouble ? this.fastDepthOpaqueDouble : this.fastDepthOpaqueFront
+          });
+        }
+      });
+    }
   }
 
   cloneAtmoPreset(p) {
@@ -3400,6 +3567,8 @@ window.Lily3DController = class Lily3DController {
   setupInteractions() {
     this.raycaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2(-99, -99);
+    this.petalMeshes = this.petalEntries.map(p => p.mesh);
+    this.needsHoverRaycast = false;
     this.cursorAuraEl = document.getElementById('petal-cursor-aura');
 
     const dom = this.renderer.domElement;
@@ -3492,19 +3661,8 @@ window.Lily3DController = class Lily3DController {
       }
 
       getPointerCoords(e.clientX, e.clientY);
-      this.raycaster.setFromCamera(this.pointer, this.camera);
-      const meshes = this.petalEntries.map(p => p.mesh);
-      const hits = this.raycaster.intersectObjects(meshes, false);
-
-      if (hits.length > 0 && this.bloomProgress > 0.35) {
-        this.targetHoverId = hits[0].object.userData.petalId;
-        if (e.pointerType !== 'touch' && this.cursorAuraEl) {
-          this.cursorAuraEl.classList.add('is-active');
-        }
-      } else {
-        this.targetHoverId = null;
-        hidePetalActive();
-      }
+      this.lastPointerType = e.pointerType;
+      this.needsHoverRaycast = true;
     });
 
     const endPointer = (e) => {
@@ -3524,6 +3682,7 @@ window.Lily3DController = class Lily3DController {
     dom.addEventListener('pointercancel', endPointer);
 
     dom.addEventListener('pointerleave', () => {
+      this.needsHoverRaycast = false;
       this.targetHoverId = null;
       hidePetalActive();
     });
@@ -3540,7 +3699,7 @@ window.Lily3DController = class Lily3DController {
     dom.addEventListener('dblclick', (e) => {
       getPointerCoords(e.clientX, e.clientY);
       this.raycaster.setFromCamera(this.pointer, this.camera);
-      const hits = this.raycaster.intersectObjects(this.petalEntries.map(p => p.mesh), false);
+      const hits = this.raycaster.intersectObjects(this.petalMeshes, false);
       if (hits.length === 0) {
         this.resetOrbit();
       }
@@ -3550,8 +3709,7 @@ window.Lily3DController = class Lily3DController {
       if (this.justDragged || this.bloomProgress < 0.25) return;
       getPointerCoords(e.clientX, e.clientY);
       this.raycaster.setFromCamera(this.pointer, this.camera);
-      const meshes = this.petalEntries.map(p => p.mesh);
-      const hits = this.raycaster.intersectObjects(meshes, false);
+      const hits = this.raycaster.intersectObjects(this.petalMeshes, false);
 
       if (hits.length > 0 && this.onPetalClick) {
         hidePetalActive();
@@ -3624,11 +3782,32 @@ window.Lily3DController = class Lily3DController {
       this.motesMat.uniforms.uTime.value = elapsedSec;
     }
 
+    // Raycast de hover coalescido a 1 vez por frame (evita saturar en trackpads de 120 Hz)
+    if (this.needsHoverRaycast) {
+      this.needsHoverRaycast = false;
+      this.raycaster.setFromCamera(this.pointer, this.camera);
+      const hits = this.raycaster.intersectObjects(this.petalMeshes || [], false);
+      if (hits.length > 0 && this.bloomProgress > 0.35) {
+        this.targetHoverId = hits[0].object.userData.petalId;
+        if (this.lastPointerType !== 'touch' && this.cursorAuraEl) {
+          this.cursorAuraEl.classList.add('is-active');
+        }
+      } else {
+        this.targetHoverId = null;
+        if (this.cursorAuraEl) this.cursorAuraEl.classList.remove('is-active');
+      }
+    }
+
     // Amortiguación inercial suave de la órbita y zoom libre
+    let isOrbitMoving = false;
     if (this.orbit) {
-      this.orbit.azimuth += (this.orbit.targetAzimuth - this.orbit.azimuth) * 0.14;
-      this.orbit.polarOffset += (this.orbit.targetPolarOffset - this.orbit.polarOffset) * 0.14;
-      this.orbit.distScale += (this.orbit.targetDistScale - this.orbit.distScale) * 0.14;
+      const dAz = this.orbit.targetAzimuth - this.orbit.azimuth;
+      const dPol = this.orbit.targetPolarOffset - this.orbit.polarOffset;
+      const dDist = this.orbit.targetDistScale - this.orbit.distScale;
+      isOrbitMoving = Math.abs(dAz) > 0.0005 || Math.abs(dPol) > 0.0005 || Math.abs(dDist) > 0.0005;
+      this.orbit.azimuth += dAz * 0.14;
+      this.orbit.polarOffset += dPol * 0.14;
+      this.orbit.distScale += dDist * 0.14;
     }
 
     // Pétalos, estambres, capullos hermanos y hojas caulinares responden de forma individual al viento
@@ -3649,10 +3828,14 @@ window.Lily3DController = class Lily3DController {
       this.dofUniforms.uFocusDist.value = this.camera.position.distanceTo(this._focusWorldPos);
     }
 
-    // Render con sombra 1536x1536 cada 3 frames (o continuo durante transiciones) + vidrio mate cada 3 frames + DoF 0.34x + Black Mist
+    // Render escalonado sin picos: vidrio mate y sombra en frames alternos + DoF con pase rápido de solo-profundidad
     if (this.rtScene && this.postScene) {
       const isTransitioning = isAtmoTransitioning || (this.bloomProgress > 0.005 && this.bloomProgress < 0.995);
-      if (this.rtLeafBg && this.leafEntries && this.leafEntries.length > 0 && (this.frameCount % 3 === 1 || isTransitioning)) {
+      const shouldUpdateLeafBg = isTransitioning || isOrbitMoving
+        ? (this.frameCount % 3 === 0)
+        : (this.frameCount % 6 === 3);
+
+      if (this.rtLeafBg && this.leafEntries && this.leafEntries.length > 0 && shouldUpdateLeafBg) {
         for (let i = 0; i < this.leafEntries.length; i++) {
           this.leafEntries[i].mesh.visible = false;
         }
@@ -3673,8 +3856,11 @@ window.Lily3DController = class Lily3DController {
         this.renderer.render(this.postScene, this.postCam);
       }
 
-      // Actualizar shadow map 1536x1536 cada 3 frames (o continuo durante la apertura del lirio)
-      if (this.frameCount % 3 === 1 || isTransitioning) {
+      // Actualizar shadow map 1536x1536 en frames separados del vidrio mate para evitar tirones
+      const shouldUpdateShadow = isTransitioning
+        ? (this.frameCount % 2 === 1)
+        : (this.frameCount % 5 === 1);
+      if (shouldUpdateShadow) {
         this.renderer.shadowMap.needsUpdate = true;
       }
       this.renderer.setRenderTarget(this.rtScene);
@@ -3683,23 +3869,30 @@ window.Lily3DController = class Lily3DController {
       this.renderer.render(this.scene, this.camera);
 
       if (this.rtDofDepth && this.dofDownMat && this.dofMatH && this.dofMatV) {
-        const motesWasVisible = this.nightMotes ? this.nightMotes.visible : false;
-        const hiddenAuras = [];
-        if (this.nightMotes) this.nightMotes.visible = false;
-        for (let i = 0; i < this.petalEntries.length; i++) {
-          const am = this.petalEntries[i].auraMesh;
-          if (am && am.visible) {
-            am.visible = false;
-            hiddenAuras.push(am);
+        const hiddenPrev = [];
+        for (let i = 0; i < this.dofHiddenObjs.length; i++) {
+          const obj = this.dofHiddenObjs[i];
+          if (obj && obj.visible) {
+            obj.visible = false;
+            hiddenPrev.push(obj);
           }
         }
+        for (let i = 0; i < this.dofDepthSwaps.length; i++) {
+          const s = this.dofDepthSwaps[i];
+          s.mesh.material = s.fastMat;
+        }
+
         this.renderer.setRenderTarget(this.rtDofDepth);
         this.renderer.setClearColor(0x000000, 1);
         this.renderer.clear();
         this.renderer.render(this.scene, this.camera);
-        if (this.nightMotes) this.nightMotes.visible = motesWasVisible;
-        for (let i = 0; i < hiddenAuras.length; i++) {
-          hiddenAuras[i].visible = true;
+
+        for (let i = 0; i < this.dofDepthSwaps.length; i++) {
+          const s = this.dofDepthSwaps[i];
+          s.mesh.material = s.origMat;
+        }
+        for (let i = 0; i < hiddenPrev.length; i++) {
+          hiddenPrev[i].visible = true;
         }
 
         this.postQuad.material = this.dofDownMat;

@@ -64,27 +64,50 @@
       </div>
     </div>
 
-    <!-- Pie discreto de ciclo día-noche, apertura del lirio y replay -->
-    <footer class="lily-footer">
-      <span id="petals-progress" class="petals-progress" hidden aria-hidden="true">0 de 6 pétalos abiertos</span>
-
-      <div id="time-cycle-pills" class="time-cycle-pills" role="group" aria-label="Momento del día">
-        <button class="time-pill" data-time="noche" type="button">Noche</button>
-        <button class="time-pill" data-time="amanecer" type="button">Amanecer</button>
-        <button class="time-pill is-active" data-time="mediodia" type="button">Mediodía</button>
-        <button class="time-pill" data-time="atardecer" type="button">Atardecer</button>
-        <button class="time-pill" data-time="anochecer" type="button">Anochecer</button>
-        <button class="time-pill time-pill-auto" data-time="auto" type="button" title="Sincronizar con la hora real">Auto</button>
+    <!-- Panel superior izquierdo eskeumórfico en jerarquía: Luz -> Apertura -> Secuencia -->
+    <aside id="lily-controls-panel" class="lily-controls-panel" aria-label="Controles del lirio">
+      <div class="controls-deck-header">
+        <div class="controls-brand">
+          <span class="controls-led" aria-hidden="true"></span>
+          <span class="controls-title">Control del Lirio</span>
+        </div>
+        <button id="toggle-controls-btn" class="controls-collapse-btn" type="button" aria-expanded="true" aria-controls="controls-deck-body" title="Contraer o expandir controles">
+          <span class="collapse-chevron" aria-hidden="true">▾</span>
+        </button>
       </div>
 
-      <div class="diurnal-control" title="Ajusta la apertura del lirio">
-        <span class="diurnal-label">Capullo</span>
-        <input id="bloom-cycle-slider" class="diurnal-slider" type="range" min="0" max="100" value="100" aria-label="Apertura del lirio">
-        <span class="diurnal-label">Abierto</span>
-      </div>
+      <div id="controls-deck-body" class="controls-deck-body">
+        <span id="petals-progress" class="petals-progress" hidden aria-hidden="true">0 de 6 pétalos abiertos</span>
 
-      <button id="replay-bloom-btn" class="replay-btn" type="button">↻ Ver florecer de nuevo</button>
-    </footer>
+        <!-- Nivel 1: Momento del día (Iluminación y atmósfera) -->
+        <div class="control-section">
+          <span class="control-section-label">Momento del día</span>
+          <div id="time-cycle-pills" class="time-cycle-pills" role="group" aria-label="Momento del día">
+            <button class="time-pill" data-time="noche" type="button">Noche</button>
+            <button class="time-pill" data-time="amanecer" type="button">Amanecer</button>
+            <button class="time-pill is-active" data-time="mediodia" type="button">Mediodía</button>
+            <button class="time-pill" data-time="atardecer" type="button">Atardecer</button>
+            <button class="time-pill" data-time="anochecer" type="button">Anochecer</button>
+            <button class="time-pill time-pill-auto" data-time="auto" type="button" title="Sincronizar con la hora real">Auto</button>
+          </div>
+        </div>
+
+        <!-- Nivel 2: Apertura del lirio -->
+        <div class="control-section">
+          <span class="control-section-label">Apertura</span>
+          <div class="diurnal-control" title="Ajusta la apertura del lirio">
+            <span class="diurnal-label">Capullo</span>
+            <input id="bloom-cycle-slider" class="diurnal-slider" type="range" min="0" max="100" value="100" aria-label="Apertura del lirio">
+            <span class="diurnal-label">Abierto</span>
+          </div>
+        </div>
+
+        <!-- Nivel 3: Acción de reproducción -->
+        <div class="control-section control-section-action">
+          <button id="replay-bloom-btn" class="replay-btn" type="button">↻ Ver florecer de nuevo</button>
+        </div>
+      </div>
+    </aside>
   </section>
 
   <!-- =========================================================
